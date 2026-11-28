@@ -230,7 +230,7 @@ function gameLoop(){
 
             ctx.strokeStyle = GAME_MODE === "gesture"
                 ? `rgba(0, 255, 204, ${alpha})`
-                : `rgna(0, 123, 255, ${alpha})`;
+                : `rgba(0, 123, 255, ${alpha})`;
 
             ctx.lineWidth = width;
             ctx.lineCap = "round";
@@ -242,7 +242,7 @@ function gameLoop(){
             const head = bladeTrail[bladeTrail.length-1];
             ctx.beginPath();
             ctx.arc(head.x, head.y, 6, 0, Math.PI*2);
-            ctx.fileStyle = GAME_MODE === "gesture" ? "rgba(0, 255, 204, 1)" : "rgba(0, 123, 255, 1";
+            ctx.fileStyle = GAME_MODE === "gesture" ? "rgba(0, 255, 204, 1)" : "rgba(0, 123, 255, 1)";
             ctx.fill();
         }
 

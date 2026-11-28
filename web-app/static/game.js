@@ -1,12 +1,15 @@
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 const scoreVal = document.getElementById("scoreVal");
-const statusText = document.getElementById("statusText")
+const statusText = document.getElementById("statusText");
+const timerVal = document.getElementById("timerVal");
 
 let score = 0;
 let fruits = [];
 let bladeTrail = [];
 let isSlicing = false;
+let isGameOver = false;
+let timeLeft = 60;
 
 const fruitEmojis = ["🍎", "🍏", "🍋", "🍊", "🍑", "🍇", "🍐", "🍈"]
 
@@ -14,13 +17,49 @@ function resizeCanvas() {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
 }
+
+const gameTimer = setInterval(() => {
+    if (isGameOver) return;
+    timeLeft--;
+    timerVal.innerText = timeLeft;
+    if (timeLeft <= 0) {
+        endGame();
+    }
+
+}, 1000);
+
+async function endGame() {
+    isGameOver = true;
+    clearInterval(gameTimer);
+
+    if(GAME_MODE === "gesture"){
+        const video = document.getElementById("webcam");
+        if(video.srcObject){
+            video.srcObject.getTracks().forEach(track => track.stop());
+        }
+    }
+
+    document.getElementById("finalScore").innerText = score;
+    document.getElementById("gameOverScreen").style.display = "flex";
+
+    try {
+        await fetch('/api/scores',{
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({score: score, mode: GAME_MODE})
+        });
+    } catch (error){
+        console.log("could not save score to database")
+    }
+}
+
 window.addEventListener("resize", resizeCanvas);
 resizeCanvas();
 
 //changing controls based on game mode gesture or manual(used to test the game before add gesture)
 
 if(GAME_MODE === "manual"){
-    canvas.addEventListener("mousedown", () => isSlicing = true);
+    canvas.addEventListener("mousedown", () => { if(!isGameOver) isSlicing = true;});
     canvas.addEventListener("mouseup", () => isSlicing = false);
     canvas.addEventListener("mouseleave", () => isSlicing = false);
     canvas.addEventListener("mousemove", (e) => {
@@ -55,6 +94,7 @@ else if (GAME_MODE === "gesture") {
     let isSendingFrame = false;
 
     async function sendFrameToML() {
+        if (isGameOver) return;
         if (video.readyState !== video.HAVE_ENOUGH_DATA){
             return;
         }
@@ -148,7 +188,7 @@ class Fruit {
 }
 
 setInterval(() => {
-    fruits.push(new Fruit());
+    if (!isGameOver) fruits.push(new Fruit());
 }, 800);
 
 function gameLoop(){
@@ -177,19 +217,38 @@ function gameLoop(){
     }
 
     if(bladeTrail.length > 0) {
-        ctx.beginPath();
-        ctx.moveTo(bladeTrail[0].x, bladeTrail[0].y);
-        for (let i = 1; i<bladeTrail.length; i++){
-            ctx.lineTo(bladeTrail[i].x, bladeTrail[i].y);
+        for(let i = 1; i < bladeTrail.length; i++){
+            const p1 = bladeTrail[i-1];
+            const p2 = bladeTrail[i];
+
+            const alpha = i/bladeTrail.length;
+            const width = 2 + (alpha * 10);
+
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+
+            ctx.strokeStyle = GAME_MODE === "gesture"
+                ? `rgba(0, 255, 204, ${alpha})`
+                : `rgna(0, 123, 255, ${alpha})`;
+
+            ctx.lineWidth = width;
+            ctx.lineCap = "round";
+            ctx.lineJoin = "round";
+            ctx.stroke();
         }
-        ctx.strokeStyle = GAME_MODE === "gesture" ? "#00ffcc" : "#007bff";
-        ctx.lineWidth = 5;
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
-        ctx.stroke();
+
+        if(bladeTrail.length > 1) {
+            const head = bladeTrail[bladeTrail.length-1];
+            ctx.beginPath();
+            ctx.arc(head.x, head.y, 6, 0, Math.PI*2);
+            ctx.fileStyle = GAME_MODE === "gesture" ? "rgba(0, 255, 204, 1)" : "rgba(0, 123, 255, 1";
+            ctx.fill();
+        }
+
     }
 
-    if (bladeTrail.length > 5){
+    if (bladeTrail.length > 15){
         bladeTrail.shift();
     }
     else if (!isSlicing) {

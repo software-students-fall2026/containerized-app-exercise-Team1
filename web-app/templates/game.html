@@ -9,6 +9,7 @@
 <body>
     <div id="ui">
         <h1>Score: <span id="scoreVal">0</span></h1>
+        <h2>Time: <span id="timerVal">60</span>s</h2>
         <p id="statusText">
             {% if mode == 'manual' %}
                 Click and drag the mouse to slice
@@ -25,7 +26,14 @@
 
     <video id="webcam" autoplay playsinline style="display: none;"></video>
     <canvas id="hiddenCanvas" style="display: none;"></canvas>
-
+    <div id="gameOverScreen" style="display: none;">
+        <h1>Game Over!</h1>
+        <h2>Final Score: <span id="finalScore">0</span></h2>
+        <div class="menu-container">
+            <button onclick="window.location.reload()" class="btn btn-play">Play Again</button>
+            <a href="/" class="btn btn-menu">Main Menu</a>
+        </div>
+    </div>
     <script>
         const GAME_MODE = "{{ mode }}"
     </script>

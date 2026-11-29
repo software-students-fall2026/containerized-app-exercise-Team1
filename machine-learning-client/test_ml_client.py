@@ -1,5 +1,3 @@
-"""Unit tests for the machine learning client"""
-
 import io
 import sys
 import numpy as np
@@ -17,7 +15,6 @@ import tracker
 
 
 def image_bytes(size=(16, 12)):
-    """create a fake image in memory for testing"""
     stream = io.BytesIO()
     Image.new("RGB", size).save(stream, format="PNG")
     stream.seek(0)
@@ -26,12 +23,10 @@ def image_bytes(size=(16, 12)):
 
 @pytest.fixture(name="client")
 def ml_client():
-    """fixture to provide a flask test client"""
     return app.app.test_client()
 
 
 def test_real_blank_frame(client, monkeypatch):
-    """test the /track route with a blank image"""
     saved = []
     monkeypatch.setattr(
         app, "save_tracking_result", lambda row: saved.append(row.copy())
@@ -56,7 +51,6 @@ def test_real_blank_frame(client, monkeypatch):
 
 
 def test_hand_found_through_route(client, monkeypatch):
-    """test the /track route with a hand is found"""
     tip = SimpleNamespace(x=0.3123456, y=0.75)
     landmarks = SimpleNamespace(hand_landmarks=[[None] * 8 + [tip]])
     detector = MagicMock()
@@ -71,7 +65,6 @@ def test_hand_found_through_route(client, monkeypatch):
 
 @pytest.mark.parametrize("value", [None, "abc"])
 def test_bad_frame_id(client, value):
-    """test the /track route with invalid frame IDs"""
     fields = {"frame": (image_bytes(), "frame.png")}
     if value is not None:
         fields["frame_id"] = value
@@ -79,7 +72,6 @@ def test_bad_frame_id(client, value):
 
 
 def test_missing_and_invalid_image(client):
-    """test teh track route with invalid images"""
     assert client.post("/track", data={"frame_id": "2"}).status_code == 400
     response = client.post(
         "/track", data={"frame_id": "2", "frame": (io.BytesIO(b"bad"), "bad.jpg")}
@@ -89,7 +81,6 @@ def test_missing_and_invalid_image(client):
 
 
 def test_decode_size_and_direction():
-    """test teh image decoding and resizing logic"""
     image = Image.new("RGB", (800, 400), "red")
     image.paste("blue", (400, 0, 800, 400))
     stream = io.BytesIO()
@@ -102,7 +93,6 @@ def test_decode_size_and_direction():
 
 
 def test_database_unavailable_preserves_tracking(client, monkeypatch):
-    """test that the app handles a database timeout"""
     def unavailable(result):
         raise ServerSelectionTimeoutError("offline")
 
@@ -116,7 +106,6 @@ def test_database_unavailable_preserves_tracking(client, monkeypatch):
 
 
 def test_storage_document(monkeypatch):
-    """test mongodb storage"""
     connection = MagicMock()
     monkeypatch.setattr(storage, "MongoClient", connection)
     monkeypatch.setenv("MONGO_URI", "mongodb://mongodb:27017")
@@ -141,7 +130,6 @@ def test_storage_document(monkeypatch):
 
 
 def test_download_model(tmp_path, monkeypatch):
-    """test the model download script"""
     monkeypatch.setattr(download_model, "__file__", str(tmp_path / "download_model.py"))
     monkeypatch.setattr(
         download_model, "urlopen", lambda url, timeout: io.BytesIO(b"model")
@@ -151,7 +139,6 @@ def test_download_model(tmp_path, monkeypatch):
 
 
 def test_camera_preview(monkeypatch):
-    """test the camera preview logic"""
     device = MagicMock()
     device.read.return_value = (True, np.zeros((48, 64, 3), dtype=np.uint8))
     model = MagicMock()
@@ -173,7 +160,6 @@ def test_camera_preview(monkeypatch):
 
 
 def camera_fixture(monkeypatch, argv, detections, device=None):
-    """fixture for camera test"""
     model = MagicMock()
     model.detect.side_effect = detections
     monkeypatch.setattr(sys, "argv", ["check_mediapipe.py", *argv])
@@ -184,14 +170,12 @@ def camera_fixture(monkeypatch, argv, detections, device=None):
 
 
 def test_prepare_frame_encode_failure(monkeypatch):
-    """test the camera frame preparation failure"""
     monkeypatch.setattr(camera.cv2, "imencode", lambda ext, frame: (False, None))
     with pytest.raises(RuntimeError, match="encode"):
         camera.prepare_frame(np.zeros((48, 64, 3), dtype=np.uint8))
 
 
 def test_camera_no_camera_flag(monkeypatch):
-    """test running the camera script without opening the camera"""
     model = camera_fixture(
         monkeypatch, ["--no-camera"], [{"found": False, "x": None, "y": None}]
     )
@@ -200,7 +184,6 @@ def test_camera_no_camera_flag(monkeypatch):
 
 
 def test_camera_blank_image_with_hand_fails(monkeypatch):
-    """Test that a blank image returns a hand fails the script"""
     model = camera_fixture(
         monkeypatch, ["--no-camera"], [{"found": True, "x": 0.5, "y": 0.5}]
     )
@@ -210,7 +193,6 @@ def test_camera_blank_image_with_hand_fails(monkeypatch):
 
 
 def test_camera_cannot_open(monkeypatch):
-    """test the camera failing to open"""
     device = MagicMock()
     device.isOpened.return_value = False
     model = camera_fixture(
@@ -223,7 +205,6 @@ def test_camera_cannot_open(monkeypatch):
 
 
 def test_camera_no_frame(monkeypatch):
-    """Test the camera failing to return a frame"""
     device = MagicMock()
     device.read.return_value = (False, None)
     model = camera_fixture(
@@ -236,7 +217,6 @@ def test_camera_no_frame(monkeypatch):
 
 
 def test_real_tracker_video_timestamps_and_close():
-    """test the real hand tracker running on a blank image"""
     hand_tracker = tracker.HandTracker()
     blank = np.zeros((48, 64, 3), dtype=np.uint8)
     try:

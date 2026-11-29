@@ -1,4 +1,3 @@
-"""Machine learning client for the game"""
 from flask import Flask, jsonify, request
 import re
 from time import perf_counter

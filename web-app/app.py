@@ -1,10 +1,9 @@
 """web app for the fruit ninja game"""
 
 from flask import Flask, render_template, request, jsonify
-import requests
-
+from db import get_recent_results, count_results, save_score, get_top_scores
 from pymongo.errors import PyMongoError
-from db import get_recent_results, count_results
+import requests
 
 app = Flask(__name__)
 ML_CLIENT_URL = "http://ml-client:5000/track"
@@ -29,18 +28,45 @@ def track():
     """forward webvame frames from the browers to th eml client container"""
     try:
         response = requests.post(
-            ML_CLIENT_URL, files=request.files, data=request.form, timeout=3
+            ML_CLIENT_URL,
+            files=request.files,
+            data=request.form,
+            timeout=3
         )
         return jsonify(response.json()), response.status_code
     except requests.exceptions.RequestException as e:
         return jsonify({"error": "could not reach ml client", "details": str(e)}), 500
 
 
-@app.route("/api/results")
-def results():
-    """Return the total count and most recent tracking results."""
+allowed_modes = {"manual", "gesture"}
+max_plausible_score = 10_000
+
+
+@app.route("/api/scores", methods=["POST"])
+def post_score():
+    """save the score of a finished game"""
+    payload = request.get_json(silent=True) or {}
+    score = payload.get("score")
+    mode = payload.get("mode")
+
+    if not isinstance(score, int) or isinstance(score, bool) \
+            or not (0 <= score <= max_plausible_score):
+        return jsonify({"error": "invalid score"}), 400
+    if mode not in allowed_modes:
+        return jsonify({"error": "invalid mode"}), 400
+
     try:
-        return jsonify({"count": count_results(), "results": get_recent_results()})
+        save_score(score, mode)
+        return jsonify({"ok": True}), 201
+    except PyMongoError as error:
+        return jsonify({"error": "database unavailable", "details": str(error)}), 503
+
+
+@app.route("/api/leaderboard")
+def leaderboard():
+    """return the top 10 scores for the menu and game over screen"""
+    try:
+        return jsonify({"scores": get_top_scores(10)})
     except PyMongoError as error:
         return jsonify({"error": "database unavailable", "details": str(error)}), 503
 

@@ -51,6 +51,18 @@ async function endGame() {
     } catch (error){
         console.log("could not save score to database")
     }
+    await loadLeaderboard();
+}
+
+async function loadLeaderboard() {
+    try{
+        const res = await fetch('/api/leaderboard');
+        const { scores } = await res.json();
+        const list = document.getElementById('leaderboard');
+        list.innerHTML = scores.map((s, i) => `<li>${i+1}. <b>${s.score}</b> - ${s.mode}</li>`).join('');
+    } catch (e) {
+        console.log('could not load leaderboard', e);
+    }
 }
 
 window.addEventListener("resize", resizeCanvas);

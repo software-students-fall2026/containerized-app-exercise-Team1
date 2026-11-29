@@ -157,3 +157,4 @@ def test_db_get_top_scores(mock_client):
 
     scores = db.get_top_scores(limit=1)
     assert scores == [{"score": 900}]
+    

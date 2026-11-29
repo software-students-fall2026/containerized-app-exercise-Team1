@@ -1,3 +1,8 @@
 flask
 pymongo
 requests
+black
+pylint
+pytest
+pytest-cov
+pytest-flask

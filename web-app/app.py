@@ -3,6 +3,9 @@
 from flask import Flask, render_template, request, jsonify
 import requests
 
+from pymongo.errors import PyMongoError
+from db import get_recent_results, count_results
+
 app = Flask(__name__)
 ML_CLIENT_URL = "http://ml-client:5000/track"
 
@@ -31,6 +34,15 @@ def track():
         return jsonify(response.json()), response.status_code
     except requests.exceptions.RequestException as e:
         return jsonify({"error": "could not reach ml client", "details": str(e)}), 500
+
+
+@app.route("/api/results")
+def results():
+    """Return the total count and most recent tracking results."""
+    try:
+        return jsonify({"count": count_results(), "results": get_recent_results()})
+    except PyMongoError as error:
+        return jsonify({"error": "database unavailable", "details": str(error)}), 503
 
 
 if __name__ == "__main__":

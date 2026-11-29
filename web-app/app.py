@@ -35,7 +35,7 @@ def track():
     except requests.exceptions.RequestException as e:
         return jsonify({"error": "could not reach ml client", "details": str(e)}), 500
 
-      
+
 @app.route("/api/results")
 def results():
     """Return the total count and most recent tracking results."""
@@ -43,7 +43,7 @@ def results():
         return jsonify({"count": count_results(), "results": get_recent_results()})
     except PyMongoError as error:
         return jsonify({"error": "database unavailable", "details": str(error)}), 503
-      
+
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)

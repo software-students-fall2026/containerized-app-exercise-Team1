@@ -75,7 +75,7 @@ def test_post_score_success(mock_save, client):
         (True, "manual"),
         ("500", "manual"),
         (500, "invalid"),
-    ]
+    ],
 )
 def test_post_score_invalid_payload(client, score, mode):
     """test rejecting invalid score payloads"""

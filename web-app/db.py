@@ -50,9 +50,6 @@ def save_score(score, mode):
 def get_top_scores(limit=10):
     """Return the top scores with the highest first"""
     cursor = (
-        get_db()["scores"]
-        .find({}, {"_id":0})
-        .sort("score", DESCENDING)
-        .limit(limit)
+        get_db()["scores"].find({}, {"_id": 0}).sort("score", DESCENDING).limit(limit)
     )
     return list(cursor)

@@ -74,7 +74,7 @@ def test_post_score_success(mock_save, client):
         (20000, "manual"),
         (True, "manual"),
         ("500", "manual"),
-        (500, "invalid")
+        (500, "invalid"),
     ]
 )
 def test_post_score_invalid_payload(client, score, mode):
@@ -116,7 +116,9 @@ def test_leaderboard_db_offline(mock_get, client):
 def test_db_get_recent_results(mock_client):
     """test fetching recent tracking results"""
     mock_collection = MagicMock()
-    mock_client.return_value.__getitem__.return_value.__getitem__.return_value = mock_collection
+    mock_client.return_value.__getitem__.return_value.__getitem__.return_value = (
+        mock_collection
+    )
 
     mock_collection.find.return_value.sort.return_value.limit.return_value = [{"x": 1}]
 
@@ -128,7 +130,9 @@ def test_db_get_recent_results(mock_client):
 def test_db_count_results(mock_client):
     """test count tracking results"""
     mock_collection = MagicMock()
-    mock_client.return_value.__getitem__.return_value.__getitem__.return_value = mock_collection
+    mock_client.return_value.__getitem__.return_value.__getitem__.return_value = (
+        mock_collection
+    )
     mock_collection.count_documents.return_value = 42
 
     count = db.count_results()
@@ -139,7 +143,9 @@ def test_db_count_results(mock_client):
 def test_db_save_score(mock_client):
     """test saving score into the db"""
     mock_collection = MagicMock()
-    mock_client.return_value.__getitem__.return_value.__getitem__.return_value = mock_collection
+    mock_client.return_value.__getitem__.return_value.__getitem__.return_value = (
+        mock_collection
+    )
 
     doc = db.save_score(100, "manual")
 
@@ -152,9 +158,12 @@ def test_db_save_score(mock_client):
 def test_db_get_top_scores(mock_client):
     """test querying the top score"""
     mock_collection = MagicMock()
-    mock_client.return_value.__getitem__.return_value.__getitem__.return_value = mock_collection
-    mock_collection.find.return_value.sort.return_value.limit.return_value = [{"score": 900}]
+    mock_client.return_value.__getitem__.return_value.__getitem__.return_value = (
+        mock_collection
+    )
+    mock_collection.find.return_value.sort.return_value.limit.return_value = [
+        {"score": 900}
+    ]
 
     scores = db.get_top_scores(limit=1)
     assert scores == [{"score": 900}]
-    

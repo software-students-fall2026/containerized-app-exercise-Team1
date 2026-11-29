@@ -1,6 +1,7 @@
 """MongoDB helpers for the web app."""
 
 import os
+from datetime import datetime, timezone
 from functools import lru_cache
 
 from pymongo import DESCENDING, MongoClient
@@ -32,3 +33,23 @@ def get_recent_results(limit=20):
 def count_results():
     """Return how many tracking results have been saved."""
     return get_db()["tracking_results"].count_documents({})
+
+
+def save_score(score, mode):
+    """Insert one score and return the doc"""
+    doc = {
+        "score": int(score),
+        "mode": mode,
+        "created_at": datetime.now(timezone.utc),
+    }
+    get_db()["scores"].insert_one(doc)
+    doc.pop("_id", None)
+    return doc
+
+
+def get_top_scores(limit=10):
+    """Return the top scores with the highest first"""
+    cursor = (
+        get_db()["scores"].find({}, {"_id": 0}).sort("score", DESCENDING).limit(limit)
+    )
+    return list(cursor)

@@ -1,10 +1,12 @@
 """web app for the fruit ninja game"""
 
-from flask import Flask, render_template, request, jsonify
 import requests
-
+from flask import Flask, render_template, request, jsonify
 from pymongo.errors import PyMongoError
-from db import get_recent_results, count_results
+
+
+from db import save_score, get_top_scores
+
 
 app = Flask(__name__)
 ML_CLIENT_URL = "http://ml-client:5000/track"
@@ -36,11 +38,38 @@ def track():
         return jsonify({"error": "could not reach ml client", "details": str(e)}), 500
 
 
-@app.route("/api/results")
-def results():
-    """Return the total count and most recent tracking results."""
+ALLOWED_MODES = {"manual", "gesture"}
+MAX_PLAUSIBLE_SCORE = 10_000
+
+
+@app.route("/api/scores", methods=["POST"])
+def post_score():
+    """save the score of a finished game"""
+    payload = request.get_json(silent=True) or {}
+    score = payload.get("score")
+    mode = payload.get("mode")
+
+    if (
+        not isinstance(score, int)
+        or isinstance(score, bool)
+        or not 0 <= score <= MAX_PLAUSIBLE_SCORE
+    ):
+        return jsonify({"error": "invalid score"}), 400
+    if mode not in ALLOWED_MODES:
+        return jsonify({"error": "invalid mode"}), 400
+
     try:
-        return jsonify({"count": count_results(), "results": get_recent_results()})
+        save_score(score, mode)
+        return jsonify({"ok": True}), 201
+    except PyMongoError as error:
+        return jsonify({"error": "database unavailable", "details": str(error)}), 503
+
+
+@app.route("/api/leaderboard")
+def leaderboard():
+    """return the top 10 scores for the menu and game over screen"""
+    try:
+        return jsonify({"scores": get_top_scores(10)})
     except PyMongoError as error:
         return jsonify({"error": "database unavailable", "details": str(error)}), 503
 

@@ -22,5 +22,29 @@
             ✋ gesture mode
         </a>
     </div>
+
+    <div id="leaderboardBox" style="margin-top: 40px; text-align: center; color: #ccc; min-width: 240px;">
+        <h3 style="color: #00ffcc; margin-bottom: 10px;">Top 10</h3>
+        <ol id="leaderboard" style="list-style: none; padding: 0; margin: 0; line-height: 1.8;"></ol>
+        <p id="leaderboardEmpty" style="color: #666; display: none;">no score yet</p>
+    </div>
+
+    <script>
+        fetch('/api/leaderboard').then(r => r.json()).then(({ scores }) => {
+            const list = document.getElementById('leaderboard');
+            if(!scores || scores.length === 0) {
+                document.getElementById('leaderboardEmpty').style.display='block';
+                return;
+            }
+            list.innerHTML = scores
+                .map((s, i) => `<li>${i+1}. <b>${s.score}</b> - ${s.mode}</li>`)
+                .join('');
+        })
+        .catch(() => {
+            document.getElementById('leaderboardEmpty').textContent = 'leaderboard unavailable';
+            document.getElementById('leaderboardEmpty').style.display = 'block'
+        });
+    </script>
+    
 </body>
 </html>

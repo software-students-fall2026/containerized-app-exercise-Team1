@@ -1,0 +1,29 @@
+name: Web app CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Build and test web app
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Build web app image
+        run: docker build -t web-app:ci ./web-app
+
+      - name: Run web tests and check coverage
+        run: |
+          docker run --rm web-app:ci sh -ec '
+            python -m coverage run --source=app,db -m pytest -q
+            python -m coverage report -m --fail-under=80
+          '

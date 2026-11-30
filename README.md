@@ -2,6 +2,8 @@
 
 [![ML client CI](https://github.com/software-students-fall2026/containerized-app-exercise-Team1/actions/workflows/ml-ci.yml/badge.svg?branch=main)](https://github.com/software-students-fall2026/containerized-app-exercise-Team1/actions/workflows/ml-ci.yml)
 
+[![Web app CI](https://github.com/software-students-fall2026/containerized-app-exercise-Team1/actions/workflows/web-ci.yml/badge.svg?branch=main)](https://github.com/software-students-fall2026/containerized-app-exercise-Team1/actions/workflows/web-ci.yml)
+
 
 # Containerized App Exercise
 
